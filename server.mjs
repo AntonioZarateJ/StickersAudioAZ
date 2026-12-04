@@ -44,8 +44,13 @@ export function createApp({enabled=false,importer=importVideo,trustProxy=false}=
  });server.requestTimeout=150000;server.headersTimeout=15000;return server;
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- let enabled=false;
- if(process.env.ENABLE_LINK_IMPORT!=='false')try{await runProcess(process.env.PYTHON_BIN||'python3',['-m','yt_dlp','--version'],{timeout:10000});await runProcess(process.env.FFMPEG_PATH||'ffmpeg',['-version'],{timeout:10000});enabled=true}catch{console.log('Importación de enlaces desactivada: instala yt-dlp y FFmpeg para habilitarla.')}
+ let enabled=false,checking='yt-dlp';
+ if(process.env.ENABLE_LINK_IMPORT!=='false')try{
+  // Cold Python imports can exceed ten seconds on a small shared instance.
+  const version=await runProcess(process.env.PYTHON_BIN||'python3',['-m','yt_dlp','--version'],{timeout:60000});
+  console.log('Importador: yt-dlp '+version.trim());checking='FFmpeg';
+  await runProcess(process.env.FFMPEG_PATH||'ffmpeg',['-version'],{timeout:60000});enabled=true;
+ }catch(error){console.warn(`Importación de enlaces desactivada: ${checking} ${error.status===504?'no respondió durante la comprobación de arranque.':'no está disponible. Revisa su instalación y configuración.'}`)}
  const server=createApp({enabled,trustProxy:process.env.TRUST_PROXY==='true'}),port=Number(process.env.PORT)||4173;
  server.listen(port,'0.0.0.0',()=>console.log(`Sonito: http://localhost:${port} · enlaces ${enabled?'disponibles':'no disponibles'}`));
  for(const event of ['SIGTERM','SIGINT'])process.on(event,()=>server.close(()=>process.exit(0)));
