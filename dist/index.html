@@ -1,20 +1,107 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#7755ee"><meta name="description" content="Crea pequeñas reacciones con tu imagen, tu video y tu voz. Un laboratorio de stickers con audio."><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"><title>Sonito — Dale voz a tu sticker</title></head>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Crea stickers y videos cortos con tus imágenes, tus clips y tu voz.">
+  <script src="theme.js"></script>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <title>Sonito — Crea tu sticker</title>
+</head>
 <body>
-<header><a href="#" class="brand"><span class="brand-icon">s<span>♪</span></span>sonito<span class="beta">LAB</span></a><nav><button id="createNav" class="nav-active">Crear</button><button id="libraryNav">Mis creaciones <span id="count">0</span></button><button id="helpNav" aria-label="Ayuda">?</button></nav></header>
-<main id="editor"><div class="intro"><span class="eyebrow"><i></i> PEQUEÑOS STICKERS, GRANDES REACCIONES</span><h1>Tu sticker tiene <br>algo que <em>decir.</em><span class="spark">✳</span></h1><p>Una imagen, un sonido y tu toque.<br class="mobile"> Crea una reacción muy tuya.</p></div>
-<div class="creation-modes" role="group" aria-label="Tipo de creación"><button data-mode="sound" aria-pressed="true" class="active"><strong>♫ Con sonido</strong><span>Video con audio · sticker nativo en validación</span></button><button data-mode="silent" aria-pressed="false"><strong>✦ Sin sonido</strong><span>Sticker WebP estático o animado</span></button></div>
-<section class="workspace" aria-label="Editor de reacciones"><div class="controls"><div class="section-heading"><span class="step">1</span><h2>Dale una cara</h2><span class="small-tag">Archivo o enlace</span></div>
-<label class="upload" id="dropzone"><input type="file" id="visualFile" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,video/quicktime"><span class="upload-symbol">＋</span><strong id="visualLabel">Suelta algo divertido aquí</strong><span>o toca para elegir una imagen o video</span><small>PNG, JPG, WebP o video · hasta 30 MB</small></label>
-<details class="link-panel"><summary>¿Lo tienes en un enlace?</summary><form id="importForm"><label class="field-label" for="videoUrl">TikTok, Instagram, Facebook o YouTube</label><input id="videoUrl" type="url" required maxlength="2048" placeholder="https://…" autocomplete="off"><div class="clip-fields"><label>Desde el segundo<input id="linkStart" type="number" min="0" max="86400" step="0.1" value="0" required></label><label>Importar segundos<input id="linkLength" type="number" min="1" max="30" value="15" required></label></div><button id="importButton" class="secondary full" type="submit">Importar fragmento</button></form><p id="importStatus" class="micro" role="status">Comprobando importación de enlaces…</p><p class="micro">Solo enlaces públicos. Si la plataforma bloquea la descarga, sube el archivo desde tu dispositivo.</p></details>
-<div class="examples"><span>¿Solo estás explorando?</span><button data-demo="wow">✦ Wow</button><button data-demo="love">♥ Amor</button><button data-demo="hello">☺ Hola</button></div>
-<div class="section-heading sound-heading"><span class="step">2</span><h2>Elige tu fragmento</h2><span class="small-tag">Hasta 10 s</span></div>
-<div class="timeline"><p id="sourceInfo" class="micro">Ejemplo Sonito · 3.0 s</p><div class="wave" id="wave" aria-hidden="true"></div><div class="time-labels"><span id="startText">0.0 s</span><span id="endText">3.0 s</span></div><label class="range-label">Posición del video <input id="start" type="range" min="0" max="0" value="0" step="0.1" disabled></label><div class="clip-fields"><label>Inicio del video (s)<input id="startNumber" type="number" min="0" value="0" step="0.1" disabled></label><label>Duración (s)<input id="durationNumber" type="number" min="0.5" max="10" value="3" step="0.1"></label></div><label class="range-label">Duración <input id="duration" type="range" min="0.5" max="3" value="3" step="0.1"></label></div>
-<div id="soundPanel"><label class="field-label" for="audioMode">¿Qué quieres escuchar?</label><select id="audioMode"><option value="original">Audio original del video / ejemplo</option><option value="custom">Otro audio o mi voz</option></select><div class="sound-buttons"><label class="secondary"><input type="file" id="audioFile" accept="audio/*,video/mp4,video/webm">♫ Subir audio</label><button id="record" class="secondary">◉ Grabar mi voz</button></div><p class="micro" id="audioInfo">El ejemplo incluye un sonido original de Sonito.</p><label id="audioOffsetLabel" class="field-label" hidden>Inicio de tu audio (s)<input id="audioStart" type="number" min="0" step="0.1" value="0"></label><p class="micro" id="audioOffsetInfo" hidden>El video y tu audio empiezan juntos desde los puntos elegidos. La duración se ajusta al fragmento más corto.</p></div>
-<div class="section-heading"><span class="step">3</span><h2>Hazlo tuyo</h2><span class="optional">Opcional</span></div><label class="field-label" for="caption">Unas palabras</label><div class="text-field"><input id="caption" maxlength="40" placeholder="Escribe tu reacción…"><span id="charCount">0/40</span></div><div class="customize"><div><span class="field-label">Fondo</span><div class="swatches"><button data-color="#e8ddff" style="--swatch:#e8ddff" class="selected" aria-label="Fondo lavanda" aria-pressed="true"></button><button data-color="#ffdfcf" style="--swatch:#ffdfcf" aria-label="Fondo durazno" aria-pressed="false"></button><button data-color="#d5f3de" style="--swatch:#d5f3de" aria-label="Fondo menta" aria-pressed="false"></button><button data-color="#1e2130" style="--swatch:#1e2130" aria-label="Fondo oscuro" aria-pressed="false"></button></div></div><label class="fit-label">Encuadre<select id="fit"><option value="contain">Completo</option><option value="cover">Llenar cuadrado</option></select></label></div>
-</div><aside class="preview-column"><div class="preview-heading"><span>ASÍ SE VE TU REACCIÓN</span><span class="live-pill">Vista previa</span></div><div class="chat-preview"><div class="chat-top"><span class="avatar">S</span><div><strong>Tu chat de pruebas</strong><small>Un poquito de caos, con sonido</small></div><span>⋮</span></div><div class="chat-body"><span class="chat-date">HOY</span><div class="chat-bubble">Hay cosas que se dicen mejor así 👇<small>12:34</small></div><button class="canvas-button" id="play" aria-label="Reproducir vista previa con audio"><canvas id="canvas" width="512" height="512"></canvas><span id="playOverlay">▶</span></button><span class="audio-caption">♫ <span id="previewDuration">3.0</span> s de pura personalidad</span><div class="chat-reply">JAJA lo necesito 😂<small>12:35</small></div></div></div><div class="preview-foot"><span>◉ Toca para escuchar</span><span>512 × 512</span></div><button id="export" class="primary">Crear mi reacción <span>✦</span></button><p class="local-note">Los archivos que subes se editan en tu dispositivo. Al importar un enlace, el servidor descarga el fragmento.</p><div class="honest-note"><span>ⓘ</span><p><strong>Estamos probando el camino a WhatsApp.</strong><br>Hoy puedes compartir tu creación como video con audio. El envío como sticker nativo sigue en validación.</p></div></aside></section>
-<footer><span>Hecho para ese chat que nunca se calla.</span><span>SONITO LAB · PROTOTIPO 02</span></footer></main>
-<main id="library" hidden><div class="library-title"><span class="eyebrow">TU PEQUEÑA COLECCIÓN</span><h1>Hechos por ti.</h1><p>Guardados en este navegador. Listos para volver a sonar.</p><button class="primary" id="newCreation">Crear otra reacción</button></div><div id="libraryGrid" class="library-grid"></div></main>
-<dialog id="result"><button class="close" data-close aria-label="Cerrar">×</button><span class="eyebrow">HECHO POR TI</span><h2>Tu reacción está lista.</h2><video id="resultVideo" controls playsinline></video><img id="resultImage" alt="Sticker creado" hidden><p id="resultInfo"></p><button id="share" class="primary">Compartir archivo</button><button id="download" class="secondary full">Descargar archivo</button><button id="save" class="text-button">Guardar en mis creaciones</button><p id="resultNote" class="micro"></p></dialog>
-<dialog id="help"><button class="close" data-close aria-label="Cerrar">×</button><span class="eyebrow">VAMOS PASO A PASO</span><h2>Tu primer Sonito</h2><ol><li>Elige una imagen, un video descargado, un enlace público compatible o uno de nuestros ejemplos.</li><li>Elige sin sonido, audio original o reemplázalo por otro audio o tu voz.</li><li>Recorta hasta 10 segundos y añade una frase.</li><li>Crea tu reacción, descárgala o compártela desde tu celular.</li></ol><div class="honest-note"><p><strong>¿Y el sticker en WhatsApp?</strong><br>Sin sonido, puedes exportar WebP e importarlo con una herramienta de packs compatible. Con sonido, se exporta video: el envío como sticker nativo sigue pendiente de una integración adicional.</p></div><p class="micro">Las creaciones se guardan únicamente cuando tú lo eliges. Borrar los datos del navegador las elimina. Las imágenes animadas se tratan como imágenes fijas; usa un video para conservar movimiento.</p></dialog>
-<div id="toast" role="status" aria-live="polite"></div><video id="sourceVideo" playsinline preload="auto" hidden></video><script type="module" src="app.js"></script></body></html>
+<header class="app-header">
+  <a href="#" class="brand" aria-label="Sonito, volver al editor"><span class="brand-icon" aria-hidden="true">s<span>♪</span></span>sonito</a>
+  <nav aria-label="Navegación principal">
+    <button id="createNav" class="nav-active">Crear</button>
+    <button id="libraryNav">Guardados <span id="count">0</span></button>
+    <button id="themeToggle" class="icon-button" aria-label="Activar tema oscuro" title="Cambiar tema"><span id="themeIcon" aria-hidden="true">☾</span></button>
+    <button id="helpNav" class="icon-button" aria-label="Ayuda" title="Ayuda">?</button>
+  </nav>
+</header>
+<main id="editor">
+  <div class="intro"><h1>Crea tu sticker</h1><p>Elige un archivo, ajusta el fragmento y dale tu toque.</p></div>
+  <section class="workspace" aria-label="Editor de stickers">
+    <aside class="preview-column" aria-label="Vista previa">
+      <div class="preview-toolbar">
+        <div class="creation-modes" role="group" aria-label="Sonido de la creación">
+          <button data-mode="sound" aria-pressed="true" class="active">Con sonido</button>
+          <button data-mode="silent" aria-pressed="false">Sin sonido</button>
+        </div>
+        <span id="formatHint" class="format-badge">Video</span>
+      </div>
+      <div class="preview-stage">
+        <button class="canvas-button" id="play" aria-label="Reproducir vista previa con audio">
+          <canvas id="canvas" width="512" height="512" aria-label="Tu creación"></canvas>
+          <span id="playOverlay" aria-hidden="true">▶</span>
+        </button>
+      </div>
+      <div class="preview-foot"><span>Toca para reproducir</span><span class="audio-caption"><span id="previewDuration">3.0</span> s</span></div>
+    </aside>
+    <div class="tool-tabs" role="tablist" aria-label="Herramientas del editor">
+      <button id="tab-source" role="tab" aria-selected="true" aria-controls="panel-source" data-tool="source" tabindex="0">Archivo</button>
+      <button id="tab-clip" role="tab" aria-selected="false" aria-controls="panel-clip" data-tool="clip" tabindex="-1">Recortar</button>
+      <button id="tab-audio" role="tab" aria-selected="false" aria-controls="panel-audio" data-tool="audio" tabindex="-1">Audio</button>
+      <button id="tab-style" role="tab" aria-selected="false" aria-controls="panel-style" data-tool="style" tabindex="-1">Texto y fondo</button>
+    </div>
+    <div class="controls" id="toolContent">
+      <section id="panel-source" class="tool-panel" role="tabpanel" aria-labelledby="tab-source" tabindex="0">
+        <h2>Empieza con una imagen o un video</h2>
+        <div class="source-tabs" role="group" aria-label="Origen del archivo"><button data-source="file" aria-pressed="true" class="active">Desde mi dispositivo</button><button data-source="link" aria-pressed="false">Pegar enlace</button></div>
+        <div id="fileSource">
+          <label class="upload" id="dropzone"><input type="file" id="visualFile" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,video/quicktime"><span class="upload-symbol" aria-hidden="true">＋</span><strong id="visualLabel">Elegir imagen o video</strong><span>También puedes arrastrarlo aquí</span><small>PNG, JPG, WebP, MP4 o WebM · máximo 30 MB</small></label>
+          <div class="examples"><span>O prueba un ejemplo</span><div><button data-demo="wow">✦ Sorpresa</button><button data-demo="love">♥ Amor</button><button data-demo="hello">☺ Hola</button></div></div>
+        </div>
+        <div id="linkSource" hidden>
+          <form id="importForm">
+            <label class="field-label" for="videoUrl">Enlace del video</label><input id="videoUrl" type="url" required maxlength="2048" placeholder="Pega un enlace público" autocomplete="off">
+            <p class="helper">TikTok, Instagram, Facebook o YouTube.</p>
+            <div class="clip-fields"><label>Empieza en el segundo<input id="linkStart" type="number" min="0" max="86400" step="0.1" value="0" required></label><label>Segundos a cargar<input id="linkLength" type="number" min="1" max="30" value="15" required></label></div>
+            <button id="importButton" class="secondary full" type="submit">Cargar video</button>
+          </form>
+          <p id="importStatus" class="helper" role="status">Comprobando disponibilidad…</p>
+          <p class="helper">Si no se puede cargar el enlace, sube el video desde tu dispositivo.</p>
+        </div>
+        <button class="next-tool" data-next="clip">Continuar a recortar</button>
+      </section>
+      <section id="panel-clip" class="tool-panel" role="tabpanel" aria-labelledby="tab-clip" tabindex="0" hidden>
+        <h2>Elige qué parte quieres usar</h2><p id="sourceInfo" class="helper">Ejemplo de Sonito</p>
+        <div class="timeline">
+          <div id="videoPosition"><div class="range-heading"><label for="start">Dónde empieza</label><output id="startText" for="start">0.0 s</output></div><input id="start" type="range" min="0" max="0" value="0" step="0.1" disabled></div>
+          <div id="durationControls"><div class="range-heading"><label for="duration">Cuánto dura</label><output id="durationReadout" for="duration">3.0 s</output></div><input id="duration" type="range" min="0.5" max="3" value="3" step="0.1"></div>
+          <p id="selectionSummary" class="selection-summary" aria-live="polite">Tu creación durará 3 segundos.</p>
+          <span id="endText" hidden>3.0 s</span>
+          <details class="precise-controls"><summary>Escribir los segundos exactos</summary><div class="clip-fields"><label>Inicio (segundos)<input id="startNumber" type="number" min="0" value="0" step="0.1" disabled></label><label>Duración (segundos)<input id="durationNumber" type="number" min="0.5" max="10" value="3" step="0.1"></label></div></details>
+        </div>
+        <p class="helper" id="clipHelp">Mueve el inicio para buscar el momento. Toca la vista previa para reproducir el fragmento. Máximo 10 segundos.</p>
+        <button class="next-tool" data-next="audio">Continuar al audio</button>
+      </section>
+      <section id="panel-audio" class="tool-panel" role="tabpanel" aria-labelledby="tab-audio" tabindex="0" hidden>
+        <h2>Elige qué se escucha</h2>
+        <div id="silentAudioNote" class="empty-note" hidden><p>Tu sticker está configurado sin sonido.</p><button class="secondary" data-enable-sound>Activar sonido</button></div>
+        <div id="soundPanel">
+          <label class="field-label" for="audioMode">Sonido</label><select id="audioMode"><option value="original">Conservar el sonido original</option><option value="custom">Poner otro audio o mi voz</option></select>
+          <p id="audioInfo" class="helper">Se usará el sonido del ejemplo.</p>
+          <div id="customAudioControls" hidden><div class="sound-buttons"><label class="secondary"><input type="file" id="audioFile" accept="audio/*,video/mp4,video/webm">♫ Elegir audio</label><button id="record" class="secondary">◉ Grabar voz</button></div>
+          <div class="wave" id="wave" aria-hidden="true" hidden></div>
+          <label id="audioOffsetLabel" class="field-label" hidden>Tu audio empieza en el segundo<input id="audioStart" type="number" min="0" step="0.1" value="0"></label>
+          <p class="helper" id="audioOffsetInfo" hidden>Este audio reemplaza al del video. Ambos comienzan desde los puntos que elegiste.</p></div>
+        </div>
+        <button class="next-tool" data-next="style">Continuar a texto y fondo</button>
+      </section>
+      <section id="panel-style" class="tool-panel" role="tabpanel" aria-labelledby="tab-style" tabindex="0" hidden>
+        <h2>Añade tu toque</h2><label class="field-label" for="caption">Texto sobre el sticker</label><div class="text-field"><input id="caption" maxlength="40" placeholder="Escribe una frase…"><span id="charCount">0/40</span></div>
+        <div class="customize"><div><span class="field-label">Fondo del sticker</span><div class="swatches"><button data-color="#e8ddff" style="--swatch:#e8ddff" class="selected" aria-label="Fondo lavanda" aria-pressed="true"></button><button data-color="#ffdfcf" style="--swatch:#ffdfcf" aria-label="Fondo durazno" aria-pressed="false"></button><button data-color="#d5f3de" style="--swatch:#d5f3de" aria-label="Fondo menta" aria-pressed="false"></button><button data-color="#ffffff" style="--swatch:#ffffff" aria-label="Fondo blanco" aria-pressed="false"></button><button data-color="#111111" style="--swatch:#111111" aria-label="Fondo negro" aria-pressed="false"></button></div></div></div>
+        <label class="field-label fit-label" for="fit">Cómo se ajusta la imagen</label><select id="fit"><option value="contain">Mostrar la imagen completa</option><option value="cover">Llenar el cuadrado</option></select><p class="helper">Llenar el cuadrado recorta los bordes. Tu archivo original se conserva.</p>
+      </section>
+    </div>
+    <div class="export-bar"><button id="export" class="primary">Crear video con sonido</button><p id="exportHint" class="export-hint">Con sonido se descarga como video.</p></div>
+  </section>
+</main>
+<main id="library" hidden><div class="library-title"><h1>Tus creaciones</h1><p>Guardadas en este navegador.</p><button class="primary" id="newCreation">Crear otra</button></div><div id="libraryGrid" class="library-grid"></div></main>
+<dialog id="result"><button class="close" data-close aria-label="Cerrar">×</button><h2>Tu creación está lista</h2><video id="resultVideo" controls playsinline></video><img id="resultImage" alt="Sticker creado" hidden><p id="resultInfo"></p><button id="share" class="primary">Compartir</button><button id="download" class="secondary full">Descargar</button><button id="save" class="text-button">Guardar en mis creaciones</button><p id="resultNote" class="helper"></p></dialog>
+<dialog id="help"><button class="close" data-close aria-label="Cerrar">×</button><h2>Cómo usar Sonito</h2><ol><li><strong>Archivo:</strong> sube una imagen, un video o pega un enlace público.</li><li><strong>Recortar:</strong> elige dónde empieza y cuánto dura.</li><li><strong>Audio:</strong> conserva el sonido original o elige otro. Para quitarlo, pulsa «Sin sonido» sobre la vista previa.</li><li><strong>Texto y fondo:</strong> añade una frase y elige el encuadre.</li></ol><h3>Compartir en WhatsApp</h3><p>Con sonido se comparte como video. Sin sonido se descarga un sticker WebP; para añadirlo a WhatsApp necesitas una app compatible con packs de stickers.</p><h3>Tus archivos</h3><p>Los archivos de tu dispositivo se editan aquí. Los enlaces se descargan temporalmente en el servidor. Tus creaciones solo se guardan cuando lo eliges; borrar los datos del navegador elimina esa colección.</p></dialog>
+<div id="toast" role="status" aria-live="polite"></div><video id="sourceVideo" playsinline preload="auto" hidden></video><script type="module" src="app.js"></script>
+</body></html>

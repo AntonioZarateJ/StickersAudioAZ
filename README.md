@@ -13,6 +13,8 @@ Editor web pensado para celular. Convierte una imagen o un fragmento de video en
 - Exportación WebP de 512 × 512: estático hasta 100 KiB o animado hasta 500 KiB. Ajusta calidad y cuadros por segundo; si sigue pesando demasiado, pide un fragmento más corto.
 - Exportación con sonido en MP4 cuando el navegador lo admite; WebM como alternativa explícita.
 - Texto, fondo, encuadre, descarga, hoja nativa de compartir y colección optativa en IndexedDB.
+- Editor móvil con vista previa y botón de creación siempre visibles. Las herramientas se organizan en Archivo, Recortar, Audio y Texto y fondo, con desplazamiento dentro del panel de edición.
+- Tema claro y oscuro con preferencia guardada en el navegador. El tema de la web es independiente del fondo del sticker.
 
 **La integración que añade o envía stickers a WhatsApp sigue pendiente.** Compartir un WebP no garantiza que WhatsApp lo agregue como sticker. Los stickers sin sonido necesitan una herramienta de packs compatible. Las reacciones con sonido se comparten como video. No hay bot, sesión vinculada de WhatsApp ni uso de su API interna en esta versión.
 

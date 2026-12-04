@@ -5,5 +5,5 @@
   "description": "Editor de stickers WebP y reacciones con audio",
   "type": "module",
   "engines": {"node": ">=24 <25"},
-  "scripts": {"start": "node server.mjs", "dev": "node --watch server.mjs", "test": "node --test test/*.test.mjs", "check": "node --check server.mjs && node --check importer.mjs && node --check dist/app.js && node --check dist/webp.mjs"}
+  "scripts": {"start": "node server.mjs", "dev": "node --watch server.mjs", "test": "node --test test/*.test.mjs", "check": "node --check server.mjs && node --check importer.mjs && node --check dist/app.js && node --check dist/webp.mjs && node --check dist/editor-ui.mjs && node --check dist/theme.js"}
 }
