@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: sonito
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: ENABLE_LINK_IMPORT
+        value: "true"
+      - key: TRUST_PROXY
+        value: "true"

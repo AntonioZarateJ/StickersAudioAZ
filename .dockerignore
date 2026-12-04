@@ -1,0 +1,9 @@
+.git
+.openai
+.venv
+.tools
+node_modules
+test
+*.tar.gz
+*.zip
+.env*

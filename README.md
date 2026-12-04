@@ -1,50 +1,114 @@
-# Sonito · primer prototipo
+# Sonito
 
-Editor móvil, estático y sin backend. Código propio; no se ha incorporado código de los repositorios investigados.
-
-## Ejecutar
-
-Node.js 20 o superior: `node preview.cjs`. Abrir http://127.0.0.1:4173. Para grabar o compartir desde otro dispositivo, usar un despliegue HTTPS; localhost solo sirve en la computadora donde corre el servidor.
+Editor web pensado para celular. Convierte una imagen o un fragmento de video en un sticker WebP sin sonido, o en un video con audio original, otro audio o tu voz.
 
 ## Funciones
 
-- Imagen PNG/JPG/WebP, o video compatible con el navegador (hasta 30 MB).
-- Tres ejemplos gráficos y sonidos sintetizados originales.
-- Audio de archivo, voz del micrófono (máximo diez segundos) o audio original del video.
-- Inicio y duración ajustables, hasta diez segundos; texto, fondo y encuadre.
-- Exportación real con Canvas, Web Audio y MediaRecorder. MP4 cuando está disponible, WebM como alternativa explícita. La exportación ocurre en tiempo real: conservar la pestaña en primer plano.
-- Compartir archivo mediante la hoja nativa cuando el navegador lo permite; descarga en los demás casos. No se selecciona un contacto ni se envía automáticamente.
-- Colección optativa en IndexedDB, con reproducción, compartir y eliminación.
-- Manifest para abrir como aplicación independiente en navegadores compatibles. No hay service worker ni promesa de funcionamiento sin conexión.
+- Imágenes PNG/JPG/WebP y videos compatibles con el navegador, hasta 30 MB.
+- Importación desde enlaces públicos de TikTok, Instagram, Facebook y YouTube mediante un servidor. Se solicita un punto de inicio y hasta 30 segundos para cargar al editor.
+- Recorte del video con inicio exacto y duración de entre 0.5 y 10 segundos.
+- Inicio del audio propio independiente del inicio del video. Reemplaza el sonido original; no los mezcla.
+- Exportación WebP de 512 × 512: estático hasta 100 KiB o animado hasta 500 KiB. Ajusta calidad y cuadros por segundo; si sigue pesando demasiado, pide un fragmento más corto.
+- Exportación con sonido en MP4 cuando el navegador lo admite; WebM como alternativa explícita.
+- Texto, fondo, encuadre, descarga, hoja nativa de compartir y colección optativa en IndexedDB.
 
-## Límite central
+**La integración que añade o envía stickers a WhatsApp sigue pendiente.** Compartir un WebP no garantiza que WhatsApp lo agregue como sticker. Los stickers sin sonido necesitan una herramienta de packs compatible. Las reacciones con sonido se comparten como video. No hay bot, sesión vinculada de WhatsApp ni uso de su API interna en esta versión.
 
-**Este prototipo exporta video con audio. No envía stickers nativos con sonido.** Un MP4 o un WebP compartido desde la web no construye por sí mismo el mensaje especial de WhatsApp.
+## Ejecutar
 
-La documentación comunitaria de Shirtep describe un `audioStickerMessage` con sticker WebP y audio como medios separados. El envío depende de funciones internas de WhatsApp Web. Esta conclusión es una hipótesis técnica basada en el repositorio, no una API pública garantizada ni una prueba en teléfonos propios.
+Node.js 22 o superior. El servidor no tiene dependencias npm.
 
-Fuentes revisadas el 3 de diciembre de 2026:
+```sh
+node server.mjs
+```
 
-- https://github.com/Shirtep/WA-audio-stickers/blob/main/docs/como-funciona.md
-- https://github.com/Shirtep/WA-audio-stickers (licencia no comercial: no reutilizar su implementación en un producto comercial sin resolver permisos).
-- https://github.com/opgbl/BotStickers (bot con sesión vinculada; base para investigar una prueba aislada).
-- https://github.com/SilverFeit/StikSound (ofrece distintos tipos de exportación; no confundir video con sticker nativo).
+Abrir http://localhost:4173. Sin Python/yt-dlp/FFmpeg, funciona el editor de archivos y la interfaz indica que los enlaces no están disponibles.
 
-## Validación siguiente en celular
+Para habilitar enlaces: Python 3.11 o superior, FFmpeg y el paquete oficial `yt-dlp[default]==2026.11.23`. Node también resuelve los desafíos JavaScript que soporta yt-dlp.
 
-1. Abrir la URL HTTPS en Chrome Android y Safari iPhone.
-2. Exportar un ejemplo, comprobar sonido y compartir el archivo a un chat de prueba. Confirmar recepción como video; no registrar este resultado como éxito del sticker.
-3. Probar foto + voz y video con audio original, incluidos recorte y cancelación de permisos.
-4. En una integración separada, conectar una cuenta de prueba autorizada a un puente de WhatsApp, crear el mensaje nativo y enviarlo solo al chat de prueba elegido. La web actual no vincula cuentas ni guarda sesiones de WhatsApp.
-5. Confirmar en ambos sistemas que el receptor puede reproducir, guardar en favoritos y reenviar conservando sonido. Registrar versión de WhatsApp y fecha. No prometer compatibilidad universal hasta completar esta matriz.
+```sh
+python -m venv .venv
+# Linux/macOS; FFmpeg debe estar instalado
+.venv/bin/pip install 'yt-dlp[default]==2026.11.23'
+PYTHON_BIN="$PWD/.venv/bin/python" FFMPEG_PATH=ffmpeg node server.mjs
+```
 
-La alternativa a explorar para la experiencia móvil es una web que entregue al usuario un sticker desde un bot, para guardarlo después en favoritos. Antes de productizarla hay que verificar el protocolo, el mantenimiento y la estabilidad de la cuenta. Una app nativa tampoco garantiza acceso a mensajes de audio-sticker.
+```powershell
+# Windows; ffmpeg.exe debe estar instalado en PATH
+python -m venv .venv
+.venv/Scripts/python -m pip install 'yt-dlp[default]==2026.11.23'
+$env:PYTHON_BIN = (Resolve-Path '.venv/Scripts/python.exe').Path
+$env:FFMPEG_PATH = (Get-Command ffmpeg).Source
+node server.mjs
+```
 
-## Comprobaciones realizadas
+Con Docker:
 
-- Sintaxis JavaScript verificada con `node --check dist/app.js`.
-- Servidor local responde HTTP 200.
-- Prueba de navegador: exportación de ejemplo con texto a MP4, tres segundos, 49 KB; guardado en colección y visualización posterior.
-- Vista de 390 px revisada y ajuste de desbordamiento aplicado. El envío a WhatsApp desde teléfono físico sigue pendiente.
+```sh
+docker build -t sonito .
+docker run --rm -p 4173:10000 sonito
+```
 
-Todos los archivos del usuario se procesan localmente. El sitio solicita tipografías de Google Fonts; el proveedor de alojamiento recibe las solicitudes normales de la página. No hay analítica, servidor de archivos ni registro de cuentas.
+El Dockerfile incluye Node, Python, FFmpeg y yt-dlp; ejecuta la aplicación sin privilegios. Micrófono y compartir requieren HTTPS o localhost: una dirección HTTP de la red local no equivale a localhost en el teléfono.
+
+## GitHub y Render
+
+Subir **el contenido de esta carpeta `sonito` como raíz del repositorio**. Si se sube la carpeta padre `StickersAudio`, elegir `sonito` como Root Directory en Render y seleccionar `sonito/render.yaml` al usar Blueprint.
+
+`.venv`, `.tools`, `.env`, temporales y videos de prueba están excluidos de Git. No se necesitan claves de plataformas ni una base de datos.
+
+1. Crear el repositorio en GitHub y subir el proyecto.
+2. Crear un **Web Service** en Render, conectar el repositorio y elegir **Docker** con `Dockerfile` en la raíz.
+3. Usar `/health` como Health Check Path. Se escucha en `0.0.0.0` y se respeta `PORT`.
+4. Como alternativa, crear un Blueprint con `render.yaml`. El archivo solicita el plan gratuito para probar; revisar las opciones mostradas por la cuenta al crear el servicio.
+5. Abrir la URL HTTPS de Render desde Android/iPhone y validar archivos y enlaces.
+
+El contenedor y el despliegue en Render **todavía no se han ejecutado**. Docker CLI está instalado en la computadora de desarrollo, pero su motor no estaba disponible. No se creó ni modificó un repositorio de GitHub del usuario.
+
+Referencias: [Docker en Render](https://render.com/docs/docker), [Blueprints](https://render.com/docs/blueprint-spec).
+
+### Vista privada estática
+
+La vista privada de Sites sirve `dist/`: permite editar archivos y exportar WebP/video, pero **no ejecuta el importador Node**. La interfaz detecta esto y desactiva los enlaces. El proyecto completo para Render incluye `server.mjs` e `importer.mjs`.
+
+## Compatibilidad de enlaces
+
+Se aceptan enlaces HTTPS individuales: YouTube `watch`/`shorts`/`youtu.be`, TikTok de video y enlaces cortos, Instagram `reel`/`reels`/`p`, Facebook `reel`/`watch`/`videos`/`share` y `fb.watch`. No se aceptan playlists, hosts arbitrarios, cookies, sesiones ni publicaciones privadas.
+
+Cada plataforma puede bloquear descargas, pedir autenticación, restringir por región o cambiar sus formatos. Ante un fallo, se ofrece subir un archivo descargado. Actualizar yt-dlp en el Dockerfile y reconstruir cuando cambien los extractores. No se garantiza que cualquier enlace funcione, ni que el origen permita descargar un fragmento sin transferir datos adicionales.
+
+El importador usa argumentos separados sin shell, extractores limitados, configuración y plugins externos desactivados, una importación simultánea, cinco solicitudes por dirección en diez minutos, tiempo acotado, control de tamaño y borrado de temporales después de responder. Entrega un archivo de hasta 30 MB. Los límites de frecuencia son locales al proceso y se reinician con este.
+
+Los archivos subidos se editan en el navegador. Para enlaces, el servidor descarga y convierte el fragmento en una carpeta temporal; no conserva una biblioteca de archivos. Google Fonts recibe solicitudes normales de tipografía. Borrar los datos del navegador elimina la colección. El manifest permite abrir como aplicación donde se admita, pero no incluye funcionamiento offline.
+
+## Comprobaciones
+
+```sh
+node --check server.mjs
+node --check importer.mjs
+node --check dist/app.js
+node --test test/*.test.mjs
+```
+
+Validado el 3 de diciembre de 2026, hora de Ciudad de México:
+
+- Nueve pruebas automatizadas aprobadas: enlaces y límites, hosts no permitidos, argumentos, interrupción por tiempo, HTTP, streaming y limpieza, frecuencia y estructura WebP.
+- Navegador: video recortado del segundo 2 al 4, exportado como WebP de 24 cuadros, 2000 ms exactos, 512 × 512 y 230 KB. Decodificado cuadro a cuadro con Pillow.
+- Navegador: WebP estático de 512 × 512 y 10 KB; guardado del WebP animado en la colección.
+- Navegador: MP4 de dos segundos con audio reemplazado; decodificado y verificado con el tono nuevo de 880 Hz en lugar del original de 440 Hz.
+- Importación real por API y desde la interfaz: tres segundos desde el segundo 65 de un video público de YouTube. MP4 H.264/AAC de tres segundos, 480 × 270 y 87 613 bytes antes del ajuste final a audio estéreo.
+- Vista móvil sin desbordamiento horizontal a 390 px y sin errores de consola en el recorrido probado.
+
+Pendientes: enlaces reales de TikTok, Instagram y Facebook; construcción Docker y despliegue Render; micrófono en teléfonos físicos; integración de stickers nativos y recepción/favoritos/reenvío en WhatsApp Android/iPhone.
+
+## Referencias
+
+Código propio. No se incorporó código de los repositorios estudiados. En particular, `Shirtep/WA-audio-stickers` declara una licencia no comercial; no se reutiliza su implementación.
+
+- [Contenedor WebP](https://developers.google.com/speed/webp/docs/riff_container)
+- [yt-dlp y descarga de secciones](https://github.com/yt-dlp/yt-dlp#download-options)
+- [StikSound](https://github.com/SilverFeit/StikSound)
+- [WA-audio-stickers](https://github.com/Shirtep/WA-audio-stickers)
+- [BotStickers](https://github.com/opgbl/BotStickers)
+
+Exportar un archivo con sonido no demuestra que se haya enviado un sticker nativo: esa integración necesita su propia validación.
