@@ -4,6 +4,10 @@
 
 Editor web pensado para celular. Convierte una imagen o un fragmento de video en un sticker WebP sin sonido, o en un video con audio original, otro audio o tu voz.
 
+## En línea
+
+[Sonito](https://sonito.onrender.com) está publicado en Render como un servicio Node separado, en el plan Free. Se despliega desde la rama `main` de este repositorio. El editor funciona desde el navegador; la importación por enlaces sigue sujeta a restricciones de cada plataforma.
+
 ## Funciones
 
 - Imágenes PNG/JPG/WebP y videos compatibles con el navegador, hasta 30 MB.
@@ -31,7 +35,7 @@ Editor web pensado para celular. Convierte una imagen o un fragmento de video en
 | Node.js 24 | Servir la página y coordinar la API de importación. Usa los módulos estándar de Node, sin Express. |
 | Python y yt-dlp | Obtener fragmentos desde enlaces de plataformas compatibles. Python se utiliza como herramienta del importador, no como segundo servidor web. |
 | FFmpeg | Recortar y convertir el video importado a MP4 H.264/AAC para el editor móvil. |
-| Render | Alojamiento previsto del servidor y de la web, con HTTPS. No está desplegado aún allí. |
+| Render | Alojamiento del servidor y de la web, con HTTPS. URL pública: https://sonito.onrender.com. |
 | Docker, opcional | Empaquetar también las dependencias del sistema para otros alojamientos o para tener más control del entorno. |
 
 Para el prototipo se recomienda mantener esta arquitectura. No requiere React, una base de datos o servicios de pago para editar archivos. Una interfaz con una línea de tiempo compleja podría justificar componentes y TypeScript más adelante. Si aparecen cuentas, colecciones compartidas o trabajos largos, se evaluarán almacenamiento persistente y una cola de procesamiento según las necesidades comprobadas. La integración nativa con WhatsApp es una decisión aparte: ninguna de estas tecnologías la habilita automáticamente.
@@ -97,7 +101,7 @@ Repositorio: [AntonioZarateJ/StickersAudioAZ](https://github.com/AntonioZarateJ/
 
 Docker es opcional: el entorno nativo de Render ya incluye FFmpeg y herramientas de Python. El Dockerfile ofrece una alternativa para controlar también las dependencias del sistema. Para usarlo en Render, elegir Docker en lugar de Node y conservar su comando de arranque predeterminado. `PYTHONPATH` permite que los procesos de importación encuentren los paquetes Python instalados en el proyecto sin modificar el Python del sistema.
 
-El contenedor y el despliegue en Render **todavía no se han ejecutado**. Docker CLI está instalado en la computadora de desarrollo, pero su motor no estaba disponible.
+La web ya está desplegada en Render mediante su integración, con runtime Node y comprobaciones TCP predeterminadas. `/health` está disponible para verificación HTTP; la herramienta de creación de servicios no expone el ajuste de esa ruta en Render. El contenedor Docker opcional todavía no se ha construido.
 
 Referencias: [Docker en Render](https://render.com/docs/docker), [Blueprints](https://render.com/docs/blueprint-spec).
 
@@ -133,7 +137,7 @@ Validado el 3 de diciembre de 2026, hora de Ciudad de México:
 - Importación real por API y desde la interfaz: tres segundos desde el segundo 65 de un video público de YouTube. MP4 H.264/AAC de tres segundos, 480 × 270 y 87 613 bytes antes del ajuste final a audio estéreo.
 - Vista móvil sin desbordamiento horizontal a 390 px y sin errores de consola en el recorrido probado.
 
-Pendientes: enlaces reales de TikTok, Instagram y Facebook; construcción Docker y despliegue Render; micrófono en teléfonos físicos; integración de stickers nativos y recepción/favoritos/reenvío en WhatsApp Android/iPhone.
+Pendientes: enlaces reales de TikTok, Instagram y Facebook; construcción Docker; micrófono en teléfonos físicos; integración de stickers nativos y recepción/favoritos/reenvío en WhatsApp Android/iPhone.
 
 ## Referencias
 
@@ -146,3 +150,7 @@ Código propio. No se incorporó código de los repositorios estudiados. En part
 - [BotStickers](https://github.com/opgbl/BotStickers)
 
 Exportar un archivo con sonido no demuestra que se haya enviado un sticker nativo: esa integración necesita su propia validación.
+
+## Verificación de publicación
+
+El 4 de diciembre de 2026 se verificó el despliegue en estado `live`, respuesta HTTP 200 en la página y `/health`, y detección de yt-dlp y FFmpeg en el servidor. Se amplió la espera de arranque a 60 segundos para instancias pequeñas. La suite actual contiene once pruebas aprobadas. Los errores del importador distinguen autenticación, restricciones de acceso y formatos incompatibles sin exponer la salida del proceso. Una prueba de descarga de YouTube desde Render falló; habilitar el importador no garantiza que una plataforma permita descargar desde el alojamiento. La alternativa es cargar un archivo del dispositivo.
