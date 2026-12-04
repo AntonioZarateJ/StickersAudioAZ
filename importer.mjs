@@ -4,6 +4,22 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 
 export class ImportError extends Error{constructor(message,status=400){super(message);this.status=status}}
+function processFailure(output){
+ const text=output.toLowerCase();
+ let reason='conversion_failed',message='No se pudo procesar ese fragmento. Prueba otro enlace o sube el archivo descargado.';
+ if(/sign in|login required|log in|authentication|not a bot|cookies.*required/.test(text)){
+  reason='platform_login_required';message='La plataforma pide iniciar sesión para descargar este video. Puedes subir el archivo desde tu dispositivo.';
+ }else if(/403|forbidden|access denied|ip.*blocked|rate.limit|429/.test(text)){
+  reason='platform_access_restricted';message='La plataforma restringió la descarga desde este servidor. Prueba otro enlace o sube el video desde tu dispositivo.';
+ }else if(/requested format.*not available|no video formats|no suitable formats/.test(text)){
+  reason='format_unavailable';message='No hay un formato compatible disponible para ese enlace. Puedes subir el video descargado.';
+ }else if(/certificate_verify_failed|certificate verify failed|ssl.*certificate/.test(text)){
+  reason='certificate_error';message='No se pudo verificar la conexión con la plataforma. Intenta más tarde o sube el archivo.';
+ }else if(/video.*unavailable|video.*private|video.*removed|does not exist/.test(text)){
+  reason='video_unavailable';message='El video no está disponible para descargar. Comprueba el enlace o sube el archivo.';
+ }
+ const error=new ImportError(message,422);error.reason=reason;return error;
+}
 export function validateImport(body){
  if(!body||typeof body.url!=='string'||body.url.length>2048)throw new ImportError('Pega un enlace público válido.');
  let url;try{url=new URL(body.url)}catch{throw new ImportError('El enlace no es válido.')}
@@ -36,7 +52,7 @@ export function runProcess(command,args,{signal,timeout=110000,cwd}={}){
   killTimer=setTimeout(()=>{kill();finish(new ImportError('La plataforma tardó demasiado. Prueba otro enlace o sube el video descargado.',504))},timeout);
   for(const stream of [child.stdout,child.stderr])stream.on('data',d=>{output=(output+d.toString()).slice(-65536)});
   child.on('error',()=>finish(new ImportError('La importación no está disponible en este servidor.',503)));
-  child.on('close',code=>finish(code===0?null:new ImportError('La plataforma no permitió importar ese fragmento. Verifica que sea público, que el inicio esté dentro del video o sube el archivo descargado.',422)));
+  child.on('close',code=>finish(code===0?null:processFailure(output)));
  });
 }
 async function directorySize(dir){let total=0;for(const entry of await readdir(dir,{withFileTypes:true})){const p=path.join(dir,entry.name);total+=entry.isDirectory()?await directorySize(p):(await stat(p)).size}return total}
@@ -52,7 +68,7 @@ export async function importVideo(input,{signal,python=process.env.PYTHON_BIN||'
  const output=path.join(dir,'clip.mp4');await runProcess(ffmpeg,['-nostdin','-v','error','-y','-i',source,'-t',String(input.duration),'-map','0:v:0','-map','0:a:0?','-vf',"scale='min(480,iw)':-2",'-c:v','libx264','-preset','veryfast','-crf','25','-pix_fmt','yuv420p','-c:a','aac','-ac','2','-ar','48000','-b:a','96k','-movflags','+faststart',output],{signal:localAbort.signal,timeout:20000,cwd:dir});
  const result=await stat(output);if(!result.size||result.size>30*1024*1024)throw new ImportError('El fragmento supera el límite. Importa menos segundos.',422);
  return {file:output,cleanup};
- }catch(e){await cleanup();if(oversized)throw new ImportError('El fragmento supera el límite. Importa menos segundos.',422);throw e}
+ }catch(e){await cleanup();if(oversized)throw new ImportError('El fragmento supera el límite. Importa menos segundos.',422);if(e.reason)console.warn('Importación no completada: '+e.reason);throw e}
  finally{clearInterval(monitor);signal?.removeEventListener('abort',abort)}
  async function cleanup(){const resolved=path.resolve(dir),base=path.resolve(tmpdir());if(path.dirname(resolved)!==base||!path.basename(resolved).startsWith('sonito-'))throw new Error('Ruta temporal inválida');await rm(resolved,{recursive:true,force:true,maxRetries:4,retryDelay:200})}
 }
