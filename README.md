@@ -1,6 +1,6 @@
 # Sonito
 
-Nombre provisional de la web. `StickersAudioAZ` es el nombre del repositorio; la marca final se elegirá aparte.
+**Sonito** es el nombre definitivo de la web. `StickersAudioAZ` es el nombre del repositorio.
 
 Editor web pensado para celular. Convierte una imagen o un fragmento de video en un sticker WebP sin sonido, o en un video con audio original, otro audio o tu voz.
 
@@ -37,6 +37,16 @@ Para el prototipo se recomienda mantener esta arquitectura. No requiere React, u
 ## Ejecutar
 
 Node.js 24 LTS. El servidor no tiene dependencias npm.
+
+En Windows, desde la carpeta del proyecto:
+
+```powershell
+.\iniciar-local.ps1
+```
+
+Abrir http://localhost:3000. El script reconoce las dependencias locales existentes sin instalar nada. Para otro puerto: `.\iniciar-local.ps1 -Port 4173`. Detener el servidor con `Ctrl+C`.
+
+Para ejecutar directamente, en cualquier sistema:
 
 ```sh
 node server.mjs
