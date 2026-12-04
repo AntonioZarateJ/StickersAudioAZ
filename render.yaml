@@ -1,11 +1,14 @@
 services:
   - type: web
     name: sonito
-    runtime: docker
+    runtime: node
     plan: free
-    dockerfilePath: ./Dockerfile
+    buildCommand: python3 -m pip install --target .render-python -r requirements-import.txt
+    startCommand: PYTHONPATH="$PWD/.render-python" node server.mjs
     healthCheckPath: /health
     envVars:
+      - key: NODE_VERSION
+        value: "24"
       - key: ENABLE_LINK_IMPORT
         value: "true"
       - key: TRUST_PROXY

@@ -3,6 +3,7 @@
 .venv
 .tools
 node_modules
+.render-python
 test
 *.tar.gz
 *.zip
