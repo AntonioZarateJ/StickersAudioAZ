@@ -44,7 +44,7 @@ En Windows, desde la carpeta del proyecto:
 .\iniciar-local.ps1
 ```
 
-Abrir http://localhost:3000. El script reconoce las dependencias locales existentes sin instalar nada. Para otro puerto: `.\iniciar-local.ps1 -Port 4173`. Detener el servidor con `Ctrl+C`.
+Abrir http://localhost:4173. El script reconoce las dependencias locales existentes sin instalar nada. Para otro puerto: `.\iniciar-local.ps1 -Port 4174`. Detener el servidor con `Ctrl+C`. El puerto 3000 queda disponible para el proyecto de ofertas de juegos.
 
 Para ejecutar directamente, en cualquier sistema:
 
